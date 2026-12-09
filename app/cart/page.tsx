@@ -78,11 +78,11 @@ export default function CartPage() {
             <span>Итого</span>
             <strong>{total} ₽</strong>
           </div>
-          <Link href="/login" className="button button-primary full-button">
+          <Link href="/checkout" className="button button-primary full-button">
             Перейти к оформлению
           </Link>
           <p className="summary-note">
-            Для оформления заказа необходимо войти в аккаунт.
+            Войти в аккаунт можно на следующем шаге.
           </p>
         </aside>
       </div>

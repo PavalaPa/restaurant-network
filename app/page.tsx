@@ -2,10 +2,12 @@
 import Link from "next/link";
 import { dishes } from "./data";
 import AddToCartButton from "./components/AddToCartButton";
+import { getDishes } from "@/lib/queries";
 
-export default function HomePage() {
-  const popularDishes = dishes.slice(0, 3);
+//export const dynamic = "force-dynamic";
 
+export default async function HomePage() {
+  const popularDishes = (await getDishes()).slice(0, 3);
   return (
     <>
       <section className="hero">
