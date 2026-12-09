@@ -1,69 +1,115 @@
-import Image from "next/image";
-import styles from "./page.module.css";
 
-export default function Home() {
+import Link from "next/link";
+import { dishes } from "./data";
+import AddToCartButton from "./components/AddToCartButton";
+
+export default function HomePage() {
+  const popularDishes = dishes.slice(0, 3);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
+    <>
+      <section className="hero">
+        <div className="hero-content">
+          <span className="eyebrow">РЕСТОРАННАЯ СЕТЬ</span>
           <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
+            Вкус, который
+            <br />
+            <span>объединяет.</span>
           </h1>
           <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+            Любимые блюда, уютная атмосфера и возможность
+            заказать всё, что хочется, в одном месте.
           </p>
+
+          <div className="hero-actions">
+            <Link href="/menu" className="button button-primary">
+              Посмотреть меню
+            </Link>
+            <Link href="/reservations" className="button button-outline">
+              Забронировать столик
+            </Link>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="hero-image">
+          <img
+            src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200"
+            alt="Уютный ресторан с сервировкой стола"
+          />
+          <div className="hero-note">
+            <span>✦</span>
+            <div>
+              <strong>Создаём атмосферу</strong>
+              <p>Для ваших особенных моментов</p>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="features section">
+        <div className="section-heading">
+          <span className="eyebrow">ПОЧЕМУ МЫ</span>
+          <h2>Больше, чем просто ресторан</h2>
+        </div>
+
+        <div className="feature-grid">
+          <article className="feature-card">
+            <span className="feature-icon">♨</span>
+            <h3>Свежие блюда</h3>
+            <p>Готовим из качественных продуктов непосредственно перед подачей.</p>
+          </article>
+
+          <article className="feature-card">
+            <span className="feature-icon">⌖</span>
+            <h3>Удобное расположение</h3>
+            <p>Несколько ресторанов, чтобы вы могли выбрать подходящий.</p>
+          </article>
+
+          <article className="feature-card">
+            <span className="feature-icon">♡</span>
+            <h3>Забота о гостях</h3>
+            <p>Удобное бронирование, заказ и история посещений в личном кабинете.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="section popular-section">
+        <div className="section-heading heading-row">
+          <div>
+            <span className="eyebrow">ВЫБОР ГОСТЕЙ</span>
+            <h2>Популярные блюда</h2>
+          </div>
+          <Link href="/menu" className="text-link">Всё меню →</Link>
+        </div>
+
+        <div className="dish-grid">
+          {popularDishes.map((dish) => (
+            <article className="dish-card" key={dish.id}>
+              <img src={dish.image} alt={dish.name} />
+              <div className="dish-info">
+                <span className="dish-category">{dish.category}</span>
+                <h3>{dish.name}</h3>
+                <p>{dish.description}</p>
+                <div className="dish-bottom">
+                  <strong>{dish.price} ₽</strong>
+                  <AddToCartButton dish={dish} />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="booking-banner">
+        <div>
+          <span className="eyebrow">ВАШ ВЕЧЕР НАЧИНАЕТСЯ ЗДЕСЬ</span>
+          <h2>Запланируйте встречу с близкими</h2>
+          <p>Выберите ресторан и удобное время — остальное мы подготовим.</p>
+        </div>
+        <Link href="/reservations" className="button button-light">
+          Забронировать столик
+        </Link>
+      </section>
+    </>
   );
 }
