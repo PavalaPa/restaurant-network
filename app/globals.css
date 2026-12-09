@@ -1094,3 +1094,40 @@ p {
     padding: 35px 18px;
   }
 }
+
+
+.user-link { font-weight: 600; font-size: 14px; }
+
+.error-message {
+  padding: 12px;
+  background: #fbeaea;
+  color: #a33a3a;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.error-message a { font-weight: 700; text-decoration: underline; }
+
+.button-danger { background: #fbeaea; color: #a33a3a; }
+.button-danger:hover { background: #f5d6d6; }
+.button:disabled { opacity: .6; cursor: default; }
+
+.order-card {
+  padding: 20px;
+  margin-bottom: 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.order-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.order-head h3 { margin: 0; font-size: 16px; }
+.order-meta { margin: 6px 0; font-size: 13px; }
+.order-items { margin: 10px 0; padding-left: 18px; font-size: 14px; }
+.order-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.order-footer > strong { font-size: 18px; color: var(--green); }
+.order-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.status { padding: 4px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--green-light); color: var(--green); white-space: nowrap; }
+.status-wait { background: #fff3e0; color: #a76a1c; }
+.status-new { background: #e3eefc; color: #2a5d9f; }
+.status-work { background: #f3ecdc; color: #8a6a2c; }
+.status-cancel { background: #fbeaea; color: #a33a3a; }
