@@ -126,15 +126,20 @@ export async function getGuestReservations(guestId: number) {
   }));
 }
 
-export async function getActivePromos(): Promise<Promo[]> {
+export async function getActivePromos(guestId: number): Promise<Promo[]> {
   const pool = await getPool();
-  const r = await pool.request().query(`
+  const r = await pool.request().input("g", sql.Int, guestId).query(`
     SELECT p.Code AS code, p.DiscountType AS type, p.DiscountValue AS value, p.ValidTo AS validTo,
       (SELECT STRING_AGG(c.Title, N'|')
          FROM PromoCategory pc JOIN DishCategory c ON c.CategoryID = pc.CategoryID
          WHERE pc.PromoID = p.PromoID) AS cats
     FROM PromoCode p
-    WHERE p.Status = N'Активен' AND SYSDATETIME() BETWEEN p.ValidFrom AND p.ValidTo
+    WHERE p.Status = N'Активен'
+      AND SYSDATETIME() BETWEEN p.ValidFrom AND p.ValidTo
+      AND NOT EXISTS (
+        SELECT 1 FROM CustomerOrder o
+        WHERE o.GuestID = @g AND o.PromoID = p.PromoID AND o.Status <> N'Отменён'
+      )
     ORDER BY p.ValidTo
   `);
   return r.recordset.map((p) => ({
@@ -145,6 +150,25 @@ export async function getActivePromos(): Promise<Promo[]> {
     categories: p.cats ? String(p.cats).split("|") : [],
   }));
 }
+// export async function getActivePromos(): Promise<Promo[]> {
+//   const pool = await getPool();
+//   const r = await pool.request().query(`
+//     SELECT p.Code AS code, p.DiscountType AS type, p.DiscountValue AS value, p.ValidTo AS validTo,
+//       (SELECT STRING_AGG(c.Title, N'|')
+//          FROM PromoCategory pc JOIN DishCategory c ON c.CategoryID = pc.CategoryID
+//          WHERE pc.PromoID = p.PromoID) AS cats
+//     FROM PromoCode p
+//     WHERE p.Status = N'Активен' AND SYSDATETIME() BETWEEN p.ValidFrom AND p.ValidTo
+//     ORDER BY p.ValidTo
+//   `);
+//   return r.recordset.map((p) => ({
+//     code: p.code,
+//     type: p.type,
+//     value: Number(p.value),
+//     validTo: fmtDate(p.validTo),
+//     categories: p.cats ? String(p.cats).split("|") : [],
+//   }));
+// }
 
 // ---------- сотрудники (rid = ресторан сотрудника, null = все) ----------
 

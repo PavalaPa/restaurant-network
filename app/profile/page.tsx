@@ -19,7 +19,7 @@ async function ProfileContent() {
     getGuest(session.id),
     getGuestOrders(session.id),
     getGuestReservations(session.id),
-    getActivePromos(),
+    getActivePromos(session.id),
   ]);
 
   return (

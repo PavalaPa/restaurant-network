@@ -9,7 +9,19 @@ import AdminNav from "./AdminNav";
 
 async function AdminContent() {
   const s = await requireStaff([ROLES.manager]);
-  const rid = s.restaurantId ?? null;
+
+  if (s.restaurantId === null) {
+    return (
+      <div className="page-container">
+        <p className="error-message">
+          Ваша учётная запись не привязана к ресторану (Employee.RestaurantID).
+          Обратитесь к системному администратору.
+        </p>
+      </div>
+    );
+  }
+
+  const rid = s.restaurantId; // дальше все данные только этого ресторана
   const [orders, reservations, stats] = await Promise.all([
     getAdminOrders(rid),
     getAdminReservations(rid),
@@ -36,7 +48,8 @@ async function AdminContent() {
       <div className="admin-welcome">
         <div>
           <h2>{s.name}</h2>
-          <p>{s.role}{rid ? "" : " · все рестораны"}</p>
+          {/* <p>{s.role}{rid ? "" : " · все рестораны"}</p> */}
+          <p>{s.role} · {s.restaurantName}</p>
         </div>
         <span className="admin-avatar">{s.name[0]}</span>
       </div>
