@@ -1,7 +1,9 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import { Suspense } from "react";
 import Header from "./components/Header";
+import HeaderView from "./components/HeaderView";
 import Footer from "./components/Footer";
 import { CartProvider } from "./cart-context";
 
@@ -19,7 +21,9 @@ export default function RootLayout({
     <html lang="ru">
       <body>
         <CartProvider>
-          <Header />
+          <Suspense fallback={<HeaderView user={undefined} />}>
+            <Header />
+          </Suspense>
           <main>{children}</main>
           <Footer />
         </CartProvider>

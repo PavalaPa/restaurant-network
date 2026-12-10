@@ -1131,3 +1131,37 @@ p {
 .status-new { background: #e3eefc; color: #2a5d9f; }
 .status-work { background: #f3ecdc; color: #8a6a2c; }
 .status-cancel { background: #fbeaea; color: #a33a3a; }
+
+.status-ok { background: #e3f3e6; color: #1f6b36; }
+
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+.admin-tabs { display: flex; gap: 10px; margin: 0 0 25px; flex-wrap: wrap; }
+.admin-tabs a { padding: 9px 16px; border: 1px solid var(--border); border-radius: 30px; background: white; font-size: 14px; }
+.admin-tabs a.active { background: var(--green); border-color: var(--green); color: white; }
+
+.stop-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; margin-bottom: 8px; background: white; border: 1px solid var(--border); border-radius: 12px; }
+.stop-row.stopped { background: #fdf3f3; border-color: #f0cccc; }
+
+.promo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 19px; }
+.promo-chip { padding: 7px 12px; border: 1px dashed var(--accent); border-radius: 20px; background: white; font-size: 12px; color: var(--green); }
+.promo-card { padding: 14px 16px; margin-bottom: 10px; border: 1px dashed var(--accent); border-radius: 12px; }
+.promo-code { font-weight: 700; letter-spacing: 1px; color: var(--green); }
+
+/* Экран повара: крупно и просто */
+.kitchen-page { max-width: 1400px; }
+.kitchen-title { font-size: 48px; margin-bottom: 10px; }
+.kitchen-section { font-size: 30px; margin: 30px 0 16px; }
+.kitchen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.kitchen-card { padding: 24px; background: white; border: 3px solid var(--border); border-radius: 20px; }
+.kitchen-card.cooking { border-color: var(--accent); background: #fffaf2; }
+.kitchen-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.kitchen-number { font-size: 52px; font-weight: 700; color: var(--green); line-height: 1; }
+.kitchen-method { font-size: 22px; font-weight: 600; }
+.kitchen-time { margin: 8px 0 0; font-size: 16px; }
+.kitchen-items { list-style: none; padding: 0; margin: 18px 0; font-size: 30px; line-height: 1.4; }
+.kitchen-comment { padding: 12px 14px; border-radius: 12px; background: #fff3e0; color: #7a4b10; font-size: 22px; }
+.kitchen-button { width: 100%; min-height: 80px; border: none; border-radius: 16px; background: var(--green); color: white; font-size: 30px; font-weight: 700; }
+.kitchen-button:hover { background: var(--green-dark); }
+.cooking .kitchen-button { background: #2f7d46; }
+.kitchen-empty { padding: 60px 0; text-align: center; font-size: 30px; color: var(--muted); }

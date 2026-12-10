@@ -10,6 +10,11 @@ class UserError extends Error {}
 export type OrderState = { error?: string; orderId?: number };
 export type PayState = { error?: string };
 
+function bindIds(req: sql.Request, ids: number[]) {
+  ids.forEach((id, i) => req.input(`d${i}`, sql.Int, id));
+  return ids.map((_, i) => `@d${i}`).join(",");
+}
+
 export async function createOrder(
   _prev: OrderState,
   fd: FormData
@@ -23,6 +28,7 @@ export async function createOrder(
   const zoneId = Number(fd.get("zoneId")) || null;
   const address = String(fd.get("address") ?? "").trim();
   const comment = String(fd.get("comment") ?? "").trim() || null;
+  const promoCode = String(fd.get("promo") ?? "").trim();
 
   let cart: { dishId: number; quantity: number }[] = [];
   try {
@@ -54,27 +60,27 @@ export async function createOrder(
   await tx.begin();
 
   try {
-    // Цены берём из БД: цена ресторана, а если её нет — базовая цена блюда
+    // Цены из БД: цена ресторана, а если её нет — базовая цена блюда
     const ids = [...new Set(cart.map((c) => c.dishId))];
     const priceReq = new sql.Request(tx).input("r", sql.Int, restaurantId);
-    ids.forEach((id, i) => priceReq.input(`d${i}`, sql.Int, id));
+    const idList = bindIds(priceReq, ids);
     const prices = await priceReq.query(`
-      SELECT d.DishID AS id, COALESCE(rd.Price, d.BasePrice) AS price,
-             rd.Availability AS availability
+      SELECT d.DishID AS id, d.Title AS title,
+             COALESCE(rd.Price, d.BasePrice) AS price, rd.Availability AS availability
       FROM Dish d
-      LEFT JOIN RestaurantDish rd
-        ON rd.DishID = d.DishID AND rd.RestaurantID = @r
-      WHERE d.Status = N'Активно'
-        AND d.DishID IN (${ids.map((_, i) => `@d${i}`).join(",")})
+      LEFT JOIN RestaurantDish rd ON rd.DishID = d.DishID AND rd.RestaurantID = @r
+      WHERE d.Status = N'Активно' AND d.DishID IN (${idList})
     `);
 
-    if (
-      prices.recordset.length !== ids.length ||
-      prices.recordset.some((p) => p.availability === false)
-    )
+    const stopped = prices.recordset
+      .filter((p) => p.availability === false)
+      .map((p) => p.title);
+    if (stopped.length)
       throw new UserError(
-        "Некоторые блюда сейчас недоступны. Обновите меню и корзину."
+        `Сейчас недоступны в этом ресторане: ${stopped.join(", ")}. Уберите их из корзины или выберите другой ресторан.`
       );
+    if (prices.recordset.length !== ids.length)
+      throw new UserError("Некоторые блюда больше не продаются. Обновите меню и корзину.");
 
     const priceById = new Map<number, number>(
       prices.recordset.map((p) => [p.id, Number(p.price)])
@@ -83,6 +89,46 @@ export async function createOrder(
       (s, c) => s + priceById.get(c.dishId)! * c.quantity,
       0
     );
+
+    // Промокод
+    let promoId: number | null = null;
+    let discount = 0;
+    if (promoCode) {
+      const p = await new sql.Request(tx)
+        .input("code", sql.NVarChar(50), promoCode)
+        .query(`SELECT PromoID AS id, DiscountType AS type, DiscountValue AS value
+                FROM PromoCode
+                WHERE Code = @code AND Status = N'Активен'
+                  AND SYSDATETIME() BETWEEN ValidFrom AND ValidTo`);
+      if (!p.recordset.length)
+        throw new UserError("Промокод недействителен или срок его действия истёк.");
+      const promo = p.recordset[0];
+
+      // Блюда, к которым применим промокод (нет категорий у промокода = все)
+      const eligReq = new sql.Request(tx).input("p", sql.Int, promo.id);
+      const eligList = bindIds(eligReq, ids);
+      const elig = await eligReq.query(`
+        SELECT d.DishID AS id FROM Dish d
+        WHERE d.DishID IN (${eligList})
+          AND (NOT EXISTS (SELECT 1 FROM PromoCategory WHERE PromoID = @p)
+               OR d.CategoryID IN (SELECT CategoryID FROM PromoCategory WHERE PromoID = @p))
+      `);
+      const eligible = new Set<number>(elig.recordset.map((r) => r.id));
+      const eligibleSum = cart
+        .filter((c) => eligible.has(c.dishId))
+        .reduce((s, c) => s + priceById.get(c.dishId)! * c.quantity, 0);
+      if (eligibleSum === 0)
+        throw new UserError("Промокод не подходит к блюдам в корзине.");
+
+      const raw =
+        promo.type === "Процент"
+          ? (eligibleSum * Number(promo.value)) / 100
+          : Number(promo.value);
+      discount = Math.round(Math.min(raw, eligibleSum) * 100) / 100;
+      promoId = promo.id;
+    }
+
+    const afterDiscount = itemsSum - discount;
 
     let deliveryCost = 0;
     if (method === "Доставка") {
@@ -94,7 +140,7 @@ export async function createOrder(
       if (!z.recordset.length) throw new UserError("Выберите зону доставки.");
       const { cost, freeFrom } = z.recordset[0];
       deliveryCost =
-        freeFrom !== null && itemsSum >= Number(freeFrom) ? 0 : Number(cost);
+        freeFrom !== null && afterDiscount >= Number(freeFrom) ? 0 : Number(cost);
     }
 
     const isDelivery = method === "Доставка";
@@ -102,18 +148,20 @@ export async function createOrder(
       .input("g", sql.Int, session.id)
       .input("r", sql.Int, restaurantId)
       .input("z", sql.Int, isDelivery ? zoneId : null)
+      .input("promo", sql.Int, promoId)
       .input("m", sql.NVarChar(30), method)
       .input("addr", sql.NVarChar(300), isDelivery ? address : null)
       .input("c", sql.NVarChar(1000), comment)
       .input("sum", sql.Decimal(10, 2), itemsSum)
       .input("dc", sql.Decimal(10, 2), deliveryCost)
-      .input("total", sql.Decimal(10, 2), itemsSum + deliveryCost)
+      .input("pd", sql.Decimal(10, 2), discount)
+      .input("total", sql.Decimal(10, 2), afterDiscount + deliveryCost)
       .query(`
         INSERT INTO CustomerOrder
-          (GuestID, RestaurantID, ZoneID, ReceiveMethod, DeliveryAddress,
-           Comment, ItemsSum, DeliveryCost, TotalSum, Status)
+          (GuestID, RestaurantID, ZoneID, PromoID, ReceiveMethod, DeliveryAddress, Comment,
+           ItemsSum, DeliveryCost, PromoDiscount, TotalSum, Status)
         OUTPUT INSERTED.OrderID AS id
-        VALUES (@g, @r, @z, @m, @addr, @c, @sum, @dc, @total, N'Ожидает оплаты')
+        VALUES (@g, @r, @z, @promo, @m, @addr, @c, @sum, @dc, @pd, @total, N'Ожидает оплаты')
       `);
     const orderId: number = order.recordset[0].id;
 

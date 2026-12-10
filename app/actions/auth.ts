@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { roleHome } from "@/lib/roles";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { getPool, sql } from "@/lib/db";
@@ -71,6 +73,7 @@ export async function register(
     id: res.recordset[0].id,
     name: values.name,
   });
+  revalidatePath("/", "layout");
   redirect("/profile");
 }
 
@@ -101,6 +104,7 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
       return { error: "Аккаунт неактивен. Обратитесь в ресторан.", values };
 
     await createSession({ kind: "guest", id: guest.id, name: guest.name });
+    revalidatePath("/", "layout");
     redirect(safeNext(next) ?? "/profile");
   }
 
@@ -125,11 +129,15 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
     id: emp.id,
     name: `${emp.name} ${emp.lastname}`,
     role: emp.role,
+    restaurantId: emp.restaurantId ?? null,
   });
-  redirect("/admin");
+  revalidatePath("/", "layout");
+  redirect(roleHome(emp.role));
+  //redirect("/admin");
 }
 
 export async function logout() {
   await destroySession();
+  revalidatePath("/", "layout");
   redirect("/login");
 }

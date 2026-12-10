@@ -6,6 +6,7 @@ export type Session = {
   id: number;
   name: string;
   role?: string;
+  restaurantId?: number | null; // ресторан сотрудника (null = все)
 };
 
 const COOKIE = "session";
