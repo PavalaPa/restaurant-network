@@ -115,7 +115,7 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
       .input("v", sql.NVarChar(100), loginValue)
       .query(`
         SELECT EmployeeID AS id, Name AS name, Lastname AS lastname,
-               Role AS role, PasswordHash AS hash, Status AS status
+               Role AS role, RestaurantID AS restaurantId, PasswordHash AS hash, Status AS status
         FROM Employee WHERE Login=@v
       `)
   ).recordset[0];

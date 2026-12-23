@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: false,
   partialPrefetching: false,
+  serverExternalPackages: ["mssql", "tedious"],
 };
 
 export default nextConfig;
