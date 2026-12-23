@@ -41,7 +41,17 @@ export default function CheckoutForm({
     : 0;
   const deliveryCost = method === "Доставка" ? DELIVERY_COST : 0;
 
-  if (items.length === 0 && !state.orderId) {
+  // Заказ создан: форму больше не показываем, пока идёт переход к оплате
+  if (state.orderId) {
+    return (
+      <div className="page-container empty-cart">
+        <h1>Заказ оформлен</h1>
+        <p>Переходим к оплате…</p>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
     return (
       <div className="page-container empty-cart">
         <span className="empty-icon">🛍</span>
